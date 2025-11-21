@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Granth Opening</title>
+
+<style>
+  body {
+    margin: 0;
+    background: url("bgtexture.jpg");
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    font-family: serif;
+    cursor: default; 
+  }
+
+  /* --------------------------- */
+  /* SPARKLING ANIMATION */
+  /* --------------------------- */
+
+  @keyframes sparkle-move {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+    100% { transform: translate(-50%, -150%) scale(1.5); opacity: 0; }
+  }
+
+  .sparkle-cursor {
+    position: fixed;
+    width: 20px;
+    height: 20px;
+    /* Golden color and glow for the sparkle dot */
+    background: radial-gradient(circle at 70% 30%, #ffd700, transparent),
+                radial-gradient(circle at 30% 70%, #ffc400, transparent);
+    background-color: #ffd700;
+    border-radius: 50%;
+    pointer-events: none; /* Crucial: allows clicks on elements underneath */
+    z-index: 9999;
+    box-shadow: 0 0 10px #ffd700, 0 0 20px rgba(255, 215, 0, 0.7);
+    animation: sparkle-move 0.5s ease-out forwards; /* Fast animation for continuous trail */
+  }
+  
+  /* CUSTOM MULTILINE BUTTON WITH IMAGE BACKGROUND */
+  #startBtn {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+
+    background: url("button-bg.jpg");
+    background-size: cover;
+    background-position: center;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    padding: 10px;
+    text-align: center;
+
+    font-size: 14px;
+    line-height: 1.2;
+    color: #f5d28b;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+
+    border: 3px solid #d4a043;
+    box-shadow: 0 0 20px rgba(255, 215, 128, 0.6);
+
+    cursor: pointer;
+    z-index: 5000;
+  }
+
+  #startBtn:hover {
+    transform: translate(-50%, -50%) scale(1.05);
+    box-shadow: 0 0 35px rgba(255, 215, 128, 1);
+  }
+
+  .big-sans {
+    font-size: 18px;
+    color: #f7db96;
+    display: block;
+    margin: 2px 0;
+  }
+
+  /* BACKGROUND VIDEO */
+  #bgVideo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 2.5s ease-in-out;
+    z-index: 1;
+  }
+
+  #bgVideo.visible {
+    opacity: 1;
+  }
+
+  /* GRANTH */
+  #granth-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1800px;
+    z-index: 10;
+  }
+
+  .book {
+    width: 800px;
+    height: 500px;
+    position: relative;
+    transform-style: preserve-3d;
+  }
+
+  .page {
+    width: 50%;
+    height: 100%;
+    background-image: url("parchment.png");
+    background-size: cover;
+    background-position: center;
+    position: absolute;
+    top: 0;
+    transition: transform 2.2s ease-in-out;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+  }
+
+  .left { left: 0; transform-origin: left center; }
+  .right { right: 0; transform-origin: right center; }
+
+  .open-left { transform: rotateY(-130deg); }
+  .open-right { transform: rotateY(130deg); }
+
+  /* --------------------------- */
+  /* SEALS & PATH */
+  /* --------------------------- */
+
+  .seal-circle {
+    position: fixed;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+
+    background: url("button-bg.jpg");
+    background-size: cover;
+    background-position: center;
+
+    border: 3px solid #ffd700;
+    box-shadow: 0 0 10px rgba(255, 215, 128, 0.9), 0 0 20px rgba(0, 0, 0, 0.7);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    color: #FFD700;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.8), 0 0 15px #FFD700;
+    line-height: 1.1;
+
+    opacity: 0;
+    transition: transform 1.8s ease, opacity 1.8s ease;
+    z-index: 6000;
+  }
+  
+  #youSeal {
+    top: 30%;
+    left: 30%;
+    transform: scale(0.6);
+    opacity: 0;
+  }
+
+  #sanskritSeal {
+    top: 58%;
+    left: 58%;
+    transform: scale(0.6);
+    opacity: 0;
+  }
+
+  .showSeals #youSeal {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .showSeals #sanskritSeal {
+    transform: scale(1);
+    opacity: 1;
+  }
+  
+  /* SVG CONTAINER */
+  #svgPathContainer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 5999;
+      pointer-events: none;
+  }
+
+  /* GOLDEN CURVED ROPE PATH (SVG Path) */
+  #curvedRope {
+      fill: none;
+      stroke: url(#ropePattern); 
+      stroke-width: 12; 
+      filter: drop-shadow(0 0 6px rgba(255, 220, 100, 0.6)) drop-shadow(0 0 12px #D4A043); 
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      
+      transition: stroke-dashoffset 2.5s ease-in-out; 
+  }
+</style>
+</head>
+
+<body>
+
+<button id="startBtn">
+Click to Unlock
+<span class="big-sans">संस्कृत</span>
+Within You
+</button>
+
+<video id="bgVideo" loop>
+  <source src="background.mp4" type="video/mp4">
+</video>
+
+<div id="granth-container">
+  <div class="book">
+    <div id="pageLeft" class="page left"></div>
+    <div id="pageRight" class="page right"></div>
+  </div>
+</div>
+
+<svg id="svgPathContainer">
+    <defs>
+        <pattern id="ropePattern" patternUnits="userSpaceOnUse" width="50" height="50">
+            <rect x="0" y="0" width="50" height="50" fill="#997C2D"/> 
+            <rect x="0" y="0" width="25" height="50" fill="#B8943D" transform="skewX(-20)"/> 
+            <rect x="25" y="0" width="25" height="50" fill="#D4A043" transform="skewX(-20)"/> 
+            <circle cx="25" cy="25" r="5" fill="rgba(255,255,255,0.2)"/> 
+        </pattern>
+    </defs>
+    <path id="curvedRope"></path>
+</svg>
+
+<div id="sealsContainer">
+  <div class="seal-circle" id="youSeal">
+    YOU
+  </div>
+  <div class="seal-circle" id="sanskritSeal">
+    गुरु 
+  </div>
+</div>
+
+<script>
+  let isPainting = false;
+
+  // --- SPARKLING EFFECT FUNCTION ---
+  function createSparkle(x, y) {
+    // Uses requestAnimationFrame for performance optimization
+    requestAnimationFrame(() => {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle-cursor';
+        
+        sparkle.style.left = `${x}px`;
+        sparkle.style.top = `${y}px`;
+
+        document.body.appendChild(sparkle);
+
+        // Remove the element after its animation finishes (0.5s)
+        setTimeout(() => {
+          sparkle.remove();
+        }, 500); 
+    });
+  }
+
+  // --- Attach sparkle effect to continuous mouse movement ---
+  document.addEventListener('mousedown', (e) => {
+    isPainting = true;
+    // Create an initial sparkle immediately
+    createSparkle(e.clientX, e.clientY);
+  });
+
+  document.addEventListener('mouseup', () => {
+    isPainting = false;
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (isPainting) {
+      // Trigger a sparkle on virtually every movement event, creating a continuous line.
+      createSparkle(e.clientX, e.clientY);
+    }
+  });
+
+
+  // --- EXISTING GRANTH OPENING LOGIC ---
+  document.getElementById("startBtn").onclick = function () {
+
+    document.getElementById("startBtn").style.display = "none";
+
+    const video = document.getElementById("bgVideo");
+    video.muted = false;
+    video.play();
+
+    /* OPEN THE GRANTH */
+    setTimeout(() => {
+      document.getElementById("pageLeft").classList.add("open-left");
+      document.getElementById("pageRight").classList.add("open-right");
+    }, 500);
+
+    /* FADE IN VIDEO */
+    setTimeout(() => {
+      video.classList.add("visible");
+    }, 1700);
+
+    /* SHOW SEALS AND CURVED ROPE PATH (SVG) */
+    setTimeout(() => {
+        const sealsContainer = document.getElementById("sealsContainer");
+        const curvedRope = document.getElementById("curvedRope");
+        
+        // 1. Start the diagonal movement for the seals
+        sealsContainer.classList.add("showSeals");
+        
+        // 2. Wait for the seals to settle (1.8s transition + small delay)
+        setTimeout(() => {
+            const youSeal = document.getElementById("youSeal");
+            const sanskritSeal = document.getElementById("sanskritSeal");
+            
+            const rectYou = youSeal.getBoundingClientRect();
+            const rectSanskrit = sanskritSeal.getBoundingClientRect();
+
+            const x1 = rectYou.left + rectYou.width / 2;
+            const y1 = rectYou.top + rectYou.height / 2;
+            const x2 = rectSanskrit.left + rectSanskrit.width / 2;
+            const y2 = rectSanskrit.top + rectSanskrit.height / 2;
+            
+            // --- FORCED SWIRL/S-CURVE CALCULATION (Cubic Bezier) ---
+            
+            const diffX = x2 - x1;
+            const diffY = y2 - y1;
+            const dist = Math.sqrt(diffX*diffX + diffY*diffY);
+
+            const curveStrength = dist * 0.4; 
+            const loopinessFactor = 1.0;     
+
+            const cx1 = x1 + diffX * 0.1 + -diffY * loopinessFactor * 0.5;
+            const cy1 = y1 + diffY * 0.1 + diffX * loopinessFactor * 0.5;
+
+            const cx2 = x2 - diffX * 0.1 + diffY * loopinessFactor * 0.5;
+            const cy2 = y2 - diffY * 0.1 + -diffX * loopinessFactor * 0.5;
+            
+            const dPath = `M ${x1} ${y1} C ${cx1} ${cy1} ${cx2} ${cy2} ${x2} ${y2}`;
+            
+            curvedRope.setAttribute('d', dPath);
+            
+            const length = curvedRope.getTotalLength();
+            curvedRope.style.strokeDasharray = length;
+            curvedRope.style.strokeDashoffset = length;
+
+            curvedRope.style.transition = 'stroke-dashoffset 2.5s ease-in-out';
+            curvedRope.style.strokeDashoffset = '0';
+            
+        }, 2200); 
+
+    }, 2400); 
+  };
+</script>
+
+</body>
+</html>
